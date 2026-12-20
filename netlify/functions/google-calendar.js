@@ -110,12 +110,14 @@ export default async (request) => {
 
     const tokenData = await tokenResponse.json();
 
-    if (!tokenResponse.ok || !tokenData.access_token) {
-      return reply(502, {
-        error: "Impossible de se connecter à Google Agenda."
-      });
-    }
-
+   if (!tokenResponse.ok || !tokenData.access_token) {
+  console.error("Erreur Google OAuth :", tokenResponse.status, tokenData.error);
+  return reply(502, {
+    error: "Erreur Google OAuth.",
+    code: tokenData.error || "inconnu",
+    status: tokenResponse.status
+  });
+}
     const calendarResponse = await fetch(
       "https://www.googleapis.com/calendar/v3/freeBusy",
       {
